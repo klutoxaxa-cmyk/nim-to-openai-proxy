@@ -18,6 +18,7 @@ const PORT = process.env.PORT || 3000;
 const NIM_API_BASE = process.env.NIM_API_BASE || 'https://integrate.api.nvidia.com/v1';
 const NIM_API_KEY = process.env.NIM_API_KEY;
 const CLIENT_AUTH_KEY = process.env.CLIENT_AUTH_KEY;
+const FORCE_STREAM = process.env.FORCE_STREAM === 'true';
 const ENABLE_THINKING_MODE = process.env.ENABLE_THINKING_MODE === 'true';
 const SKIP_VALIDATION = process.env.SKIP_VALIDATION === 'true';
 const DISCORD_WEBHOOK_URL = process.env.DISCORD_WEBHOOK_URL;
@@ -436,7 +437,10 @@ app.post('/v1/chat/completions', async (req, res) => {
   let upstreamStream = null;
 
   try {
-    const { model, max_tokens, temperature, stream, reasoning_effort } = req.body;
+    const { model, max_tokens, temperature, reasoning_effort } = req.body;
+    // FORCE_STREAM=true streams (SSE) even when the client didn't ask, for
+    // frontends that no longer expose a streaming toggle.
+    const stream = FORCE_STREAM || req.body.stream === true;
 
     let primaryModel = MODEL_MAPPING[model];
     if (!primaryModel) {
@@ -455,7 +459,7 @@ app.post('/v1/chat/completions', async (req, res) => {
       ...forwardedFields,
       temperature: temperature ?? 0.7,
       max_tokens: Math.min(max_tokens ?? 2048, MAX_TOKENS_LIMIT),
-      stream: stream || false
+      stream
     };
 
     const { response, model: usedModel } = await callWithFallback(

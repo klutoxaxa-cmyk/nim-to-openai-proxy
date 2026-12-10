@@ -95,6 +95,7 @@ After deploying, you can set these in Railway's **Variables** tab (reasoning doe
 | Variable | Value | Effect |
 |---|---|---|
 | `SHOW_REASONING` | `true` | Shows model reasoning in `<thinking>` tags |
+| `FORCE_STREAM` | `true` | Always stream responses (SSE), even if the client does not request it |
 | `ENABLE_THINKING_MODE` | `true` | Sends thinking parameters to supported models |
 | `DISCORD_WEBHOOK_URL` | Webhook URL | Alerts you when models fail validation |
 | `SKIP_VALIDATION` | `true` | Disables startup model checks |
